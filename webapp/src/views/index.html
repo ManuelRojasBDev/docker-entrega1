@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registrar Empleado</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: system-ui, sans-serif;
+            max-width: 720px;
+            margin: 40px auto;
+            padding: 0 20px;
+            color: #1f2937;
+        }
+
+        nav a {
+            margin-right: 16px;
+            color: #4f46e5;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        h1 {
+            color: #1e1b4b;
+            margin-top: 24px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .full {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            display: block;
+            font-size: .875rem;
+            font-weight: 500;
+            margin-bottom: 4px;
+            color: #374151;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            padding: 9px 12px;
+            border: 1.5px solid #d1d5db;
+            border-radius: 8px;
+            font-size: .95rem;
+            transition: border-color .2s;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #4f46e5;
+            box-shadow: 0 0 0 3px #eef2ff;
+        }
+
+        .tipo {
+            font-size: .72rem;
+            color: #9ca3af;
+            font-family: monospace;
+            margin-top: 2px;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 24px;
+            padding: 12px;
+            background: #4f46e5;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #4338ca;
+        }
+
+        .section-title {
+            grid-column: 1 / -1;
+            font-weight: 600;
+            color: #4f46e5;
+            border-bottom: 1px solid #e5e7eb;
+            padding-bottom: 6px;
+            margin-top: 8px;
+        }
+
+        p {
+            color: #6b7280;
+            font-size: .9rem;
+        }
+    </style>
+</head>
+
+<body>
+    <nav>
+        <a href="/">＋ Nuevo Empleado</a>
+        <a href="/empleados">👥 Empleados</a>
+        <a href="/sucursales">🏢 Sucursales</a>
+    </nav>
+
+    <h1>➕ Registrar Empleado</h1>
+    <p>
+        Complete los 15 campos y haga clic en <strong>Guardar</strong>.
+        Los datos se persistirán en MySQL.
+    </p>
+
+    <form method="POST" action="/empleados">
+        <div class="grid">
+
+            <!-- ── Sección: datos personales ───────────────────────── -->
+            <div class="section-title">Datos Personales</div>
+
+            <!-- 1 -->
+            <div>
+                <label>0. Nombres</label>
+                <input type="text" name="nombres" required placeholder="Ej: Ana Maria">
+                <div class="tipo">VARCHAR(200) · obligatorio</div>
+            </div>
+
+            <div>
+                <label>1. Apellidos</label>
+                <input type="text" name="apellidos" required placeholder="Ej: Torres Ruíz">
+                <div class="tipo">VARCHAR(200) · obligatorio</div>
+            </div>
+
+            <!-- 2 -->
+            <div>
+                <label>2. Género</label>
+                <select title="Género" name="genero" required>
+                    <option value="">-- seleccione --</option>
+                    <option value="M">Masculino (M)</option>
+                    <option value="F">Femenino (F)</option>
+                    <option value="X">Otro (X)</option>
+                </select>
+                <div class="tipo">CHAR(1) · M / F / X</div>
+            </div>
+
+            <!-- 3 -->
+            <div>
+                <label>3. Fecha de Nacimiento</label>
+                <input type="date" name="fechaNacimiento" required title="Fecha de Nacimiento" placeholder="YYYY-MM-DD">
+                <div class="tipo">DATE · YYYY-MM-DD</div>
+            </div>
+
+            <!-- 4 -->
+            <div>
+                <label>4. ¿Está activo?</label>
+                <select title="Estado" name="activo">
+                    <option value="1" selected>Sí</option>
+                    <option value="0">No</option>
+                </select>
+                <div class="tipo">BOOLEAN · 0 / 1</div>
+            </div>
+
+            <!-- 5 -->
+            <div>
+                <label>5. Salario (COP)</label>
+                <input type="number" name="salario" min="0" step="0.01" required placeholder="Ej: 4500000.00">
+                <div class="tipo">DECIMAL(10,2)</div>
+            </div>
+
+            <!-- ── Sección: empresa ─────────────────────────────────── -->
+            <div class="section-title">Datos Laborales</div>
+
+            <!-- 6 -->
+            <div class="full">
+                <label>6. Sucursal</label>
+                <select title="Sucursal" name="idSucursal" required>
+                    <option value="">-- seleccione --</option>
+                    <option value="1">Sucursal Bogotá (SUC01)</option>
+                    <option value="2">Sucursal Medellín (SUC02)</option>
+                    <option value="3">Sucursal Cali (SUC03)</option>
+                    <option value="4">Sucursal Barranquilla (SUC04)</option>
+                </select>
+                <div class="tipo">INT · FK → Sucursales.IdSucursal</div>
+            </div>
+
+            <!-- ── Sección: campos adicionales (informativos) ──────── -->
+            <div class="section-title">Información Adicional</div>
+
+            <!-- 7 -->
+            <div>
+                <label>7. Correo Electrónico</label>
+                <input type="email" name="email" placeholder="usuario@empresa.com">
+                <div class="tipo">VARCHAR · solo referencia</div>
+            </div>
+
+            <!-- 8 -->
+            <div>
+                <label>8. Teléfono</label>
+                <input type="tel" name="phone" placeholder="Ej: +57 300 0000000">
+                <div class="tipo">VARCHAR · Solo Referencia</div>
+            </div>
+
+            <!-- 9 -->
+            <div>
+                <label>9. Cargo / Posición</label>
+                <input type="text" name="position" placeholder="Ej: Desarrollador Senior">
+                <div class="tipo">VARCHAR · Solo Referencia</div>
+            </div>
+
+            <!-- 10 -->
+            <div>
+                <label>10. Ciudad</label>
+                <input type="text" name="city" placeholder="Ej: Bogotá">
+                <div class="tipo">VARCHAR · Solo Referencia</div>
+            </div>
+
+            <!-- 11 -->
+            <div>
+                <label>11. País</label>
+                <input type="text" name="country" placeholder="Ej: Colombia" value="Colombia">
+                <div class="tipo">VARCHAR · Solo Referencia</div>
+            </div>
+
+            <!-- 12 -->
+            <div>
+                <label>12. Años de Experiencia</label>
+                <input type="number" name="years_experience" min="0" max="60" placeholder="Ej: 5">
+                <div class="tipo">INT · Solo Referencia</div>
+            </div>
+
+            <!-- 13 -->
+            <div>
+                <label>13. Nivel Educativo</label>
+                <select title="Nivel Educativo" name="education_level">
+                    <option value="">-- seleccione --</option>
+                    <option>Bachillerato</option>
+                    <option>Técnico</option>
+                    <option>Tecnólogo</option>
+                    <option>Profesional</option>
+                    <option>Especialización</option>
+                    <option>Maestría</option>
+                    <option>Doctorado</option>
+                </select>
+                <div class="tipo">VARCHAR · Solo Referencia</div>
+            </div>
+
+            <!-- 14 -->
+            <div>
+                <label>14. Contacto de Emergencia</label>
+                <input type="text" name="emergency_contact" placeholder="Nombre y teléfono">
+                <div class="tipo">VARCHAR · Solo Referencia</div>
+            </div>
+
+            <!-- 15 -->
+            <div class="full">
+                <label>15. Notas / Observaciones</label>
+                <textarea name="notes" rows="3"
+                    placeholder="Información adicional que considere necesaria..."></textarea>
+                <div class="tipo">TEXT · Solo Referencia</div>
+            </div>
+
+        </div><!-- /grid -->
+
+        <button type="submit">💾 Guardar Empleado en la Base de Datos</button>
+    </form>
+</body>
+
+</html>

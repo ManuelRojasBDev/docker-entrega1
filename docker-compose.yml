@@ -1,0 +1,46 @@
+services:
+  # ── Base de datos ──────────────────────────────────
+  mysql:
+    build: ./mysql
+    container_name: empresa_mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: empresa_db
+      MYSQL_USER: appuser
+      MYSQL_PASSWORD: poli123+
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - empresa_net
+    healthcheck:
+      test: [ "CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-prootpassword" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ── Servidor Node.js ───────────────────────────────
+  webapp:
+    build: ./webapp
+    container_name: empresa_webapp
+    restart: unless-stopped
+    ports:
+      - "3000:3000" # Acceso desde el host → http://localhost:3000
+    environment:
+      DB_HOST: mysql # nombre del servicio = hostname dentro de la red
+      DB_PORT: 3306
+      DB_USER: appuser
+      DB_PASSWORD: poli123+
+      DB_NAME: empresa_db
+    depends_on:
+      mysql:
+        condition: service_healthy # espera que MySQL esté listo
+    networks:
+      - empresa_net
+
+networks:
+  empresa_net:
+    driver: bridge
+
+volumes:
+  mysql_data:
